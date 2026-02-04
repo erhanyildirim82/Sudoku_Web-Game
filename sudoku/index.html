@@ -1,0 +1,1050 @@
+<!-- Powered by Pixcodream -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <!-- SEO Meta Tags -->
+    <title>Sudoku - Free Online Puzzle Game</title>
+    <meta name="description" content="Play Sudoku online for free! Challenge your brain with endless puzzles at different difficulty levels. No download required!">
+    <meta name="keywords" content="sudoku online, play sudoku free, sudoku classic, online sudoku game, browser sudoku, brain puzzle, sudoku no download">
+    <meta name="theme-color" content="#16213e">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Sudoku - Free Online Puzzle Game">
+    <meta property="og:description" content="Challenge your brain with Sudoku! Endless puzzles, multiple difficulty levels. No downloads needed!">
+    <meta property="og:image" content="images/sudoku.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a0a2e 100%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Top Ad Banner */
+        .top-ad {
+            width: 100%;
+            height: 90px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 2px solid #333;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Side Ads (Desktop only) */
+        .side-ad {
+            position: fixed;
+            top: 0;
+            width: 160px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #333;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .side-ad-left { left: 0; }
+        .side-ad-right { right: 0; }
+
+        /* Bottom Ad Banner */
+        .bottom-ad {
+            position: relative;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 2px solid #333;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .ad-placeholder {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* Desktop: Side ads */
+        @media (min-width: 1200px) {
+            .side-ad { display: flex; }
+        }
+
+        /* Tablet/Mobile: Top and Bottom ads */
+        @media (max-width: 1199px) {
+            .top-ad { display: flex; height: 60px; }
+            .bottom-ad { display: flex; }
+        }
+
+        /* Mobile: Only top ad, hide bottom ad */
+        @media (max-width: 767px) {
+            .top-ad { height: 50px; }
+            .bottom-ad {
+                display: none;
+            }
+        }
+
+        /* Main Container */
+        .game-wrapper {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .game-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(16px, 3vw, 24px);
+            color: #39ff14;
+            text-shadow: 0 0 10px #39ff14, 0 0 20px #39ff14;
+            margin-bottom: 15px;
+        }
+
+        /* Header Buttons */
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-header {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            padding: 10px 20px;
+            border: 3px solid;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .btn-header:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-home {
+            background: linear-gradient(180deg, #ff00ff 0%, #8000ff 100%);
+            color: #fff;
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+
+        .btn-home:hover {
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+        }
+
+        .btn-restart {
+            background: linear-gradient(180deg, #ff4500 0%, #ff0000 100%);
+            color: #fff;
+            border-color: #ff4500;
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.5);
+        }
+
+        .btn-restart:hover {
+            box-shadow: 0 0 25px rgba(255, 69, 0, 0.8);
+        }
+
+        .btn-hint {
+            background: linear-gradient(180deg, #ffff00 0%, #ffa500 100%);
+            color: #000;
+            border-color: #ffff00;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+        }
+
+        .btn-hint:hover {
+            box-shadow: 0 0 25px rgba(255, 255, 0, 0.8);
+        }
+
+        /* Game Layout */
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Game Board Container */
+        .game-board-container {
+            background: rgba(0, 0, 0, 0.9);
+            border: 4px solid #39ff14;
+            box-shadow: 0 0 30px #39ff14;
+            padding: 15px;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        /* Stats Panel (Inside game board - Single Row) */
+        .stats-panel {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #39ff14;
+            gap: 15px;
+        }
+
+        .stat-item {
+            font-family: 'Press Start 2P', monospace;
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #ffff00;
+            text-shadow: 0 0 5px #ffff00;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            color: #39ff14;
+            text-shadow: 0 0 5px #39ff14;
+        }
+
+        .stat-value.error {
+            color: #ff073a;
+            text-shadow: 0 0 5px #ff073a;
+        }
+
+        /* Sudoku Board */
+        .sudoku-board {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 0;
+            background: #000;
+            border: 4px solid #39ff14;
+            aspect-ratio: 1 / 1;
+            width: 324px;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'VT323', monospace;
+            font-size: 28px;
+            color: #00f3ff;
+            background: rgba(10, 10, 30, 0.9);
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .cell:hover {
+            background: rgba(57, 255, 20, 0.2);
+        }
+
+        .cell.selected {
+            background: rgba(57, 255, 20, 0.4);
+            box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.6);
+        }
+
+        .cell.highlighted {
+            background: rgba(57, 255, 20, 0.15);
+        }
+
+        .cell.same-number {
+            background: rgba(0, 243, 255, 0.2);
+        }
+
+        .cell.given {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .cell.user-input {
+            color: #00f3ff;
+        }
+
+        .cell.error {
+            color: #ff073a;
+            animation: shake 0.3s ease;
+        }
+
+        .cell.success {
+            color: #39ff14;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        /* 3x3 Box borders using nth-child */
+        .cell:nth-child(3n) {
+            border-right: 3px solid #39ff14;
+        }
+        .cell:nth-child(9n) {
+            border-right: 4px solid #39ff14;
+        }
+        .cell:nth-child(-n+9) {
+            border-top: none;
+        }
+        .cell:nth-child(n+19):nth-child(-n+27),
+        .cell:nth-child(n+46):nth-child(-n+54) {
+            border-bottom: 3px solid #39ff14;
+        }
+        .cell:nth-child(n+73) {
+            border-bottom: none;
+        }
+
+        /* Numpad Controls */
+        .numpad-container {
+            margin-top: 15px;
+            width: 100%;
+            max-width: 324px;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #39ff14;
+            border-radius: 10px;
+        }
+
+        .numpad-btn {
+            aspect-ratio: 1 / 1;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            color: #39ff14;
+            background: rgba(57, 255, 20, 0.1);
+            border: 2px solid #39ff14;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 0 5px #39ff14;
+        }
+
+        .numpad-btn:hover {
+            background: rgba(57, 255, 20, 0.3);
+            transform: scale(1.05);
+        }
+
+        .numpad-btn:active {
+            transform: scale(0.95);
+            background: rgba(57, 255, 20, 0.5);
+        }
+
+        .numpad-btn.delete {
+            color: #ff073a;
+            border-color: #ff073a;
+            background: rgba(255, 7, 58, 0.1);
+            text-shadow: 0 0 5px #ff073a;
+            font-size: 12px;
+        }
+
+        .numpad-btn.delete:hover {
+            background: rgba(255, 7, 58, 0.3);
+        }
+
+        /* Difficulty Selection Screen */
+        .difficulty-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1500;
+        }
+
+        .difficulty-screen.hidden {
+            display: none;
+        }
+
+        .difficulty-content {
+            text-align: center;
+            padding: 40px;
+            background: rgba(26, 10, 46, 0.95);
+            border: 3px solid #39ff14;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.6);
+        }
+
+        .difficulty-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 28px;
+            color: #39ff14;
+            text-shadow: 0 0 20px #39ff14;
+            margin-bottom: 30px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-difficulty {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            padding: 18px 40px;
+            border: 3px solid;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 220px;
+        }
+
+        .btn-difficulty:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-easy {
+            background: linear-gradient(180deg, #39ff14 0%, #00aa00 100%);
+            color: #000;
+            border-color: #39ff14;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+        }
+
+        .btn-medium {
+            background: linear-gradient(180deg, #ffff00 0%, #ffa500 100%);
+            color: #000;
+            border-color: #ffff00;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+        }
+
+        .btn-hard {
+            background: linear-gradient(180deg, #ff6600 0%, #ff0000 100%);
+            color: #fff;
+            border-color: #ff6600;
+            box-shadow: 0 0 15px rgba(255, 102, 0, 0.5);
+        }
+
+        .btn-expert {
+            background: linear-gradient(180deg, #ff00ff 0%, #8000ff 100%);
+            color: #fff;
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Game Over Screen */
+        .game-over-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .game-over-screen.active {
+            display: flex;
+        }
+
+        .game-over-content {
+            text-align: center;
+            padding: 15px;
+            background: rgba(26, 10, 46, 0.95);
+            border: 3px solid #39ff14;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.6);
+            max-width: 400px;
+            max-height: 100vh;
+            max-height: 100dvh;
+            overflow-y: auto;
+        }
+
+        .game-over-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 20px;
+            color: #39ff14;
+            text-shadow: 0 0 20px #39ff14;
+            margin-bottom: 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .game-over-title.failed {
+            color: #ff073a;
+            text-shadow: 0 0 20px #ff073a;
+        }
+
+        .final-score {
+            font-size: 18px;
+            color: #00f3ff;
+            margin-bottom: 15px;
+        }
+
+        .btn-game {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            padding: 10px 16px;
+            background: linear-gradient(180deg, #39ff14 0%, #00aa00 100%);
+            color: #000;
+            border: 2px solid #39ff14;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+            transition: all 0.3s ease;
+            margin: 3px;
+        }
+
+        .btn-game:hover {
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #39ff14 0%, #00aa00 100%);
+            border-color: #39ff14;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(180deg, #666 0%, #333 100%);
+            border-color: #999;
+            color: #fff;
+        }
+
+        /* Score Card */
+        .score-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #39ff14;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 10px 0;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.3);
+        }
+
+        .score-card-game-image {
+            margin-bottom: 8px;
+        }
+
+        .score-card-game-image img {
+            max-width: 120px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .score-card-game-name {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #39ff14;
+            text-shadow: 0 0 10px #39ff14;
+            margin-bottom: 8px;
+        }
+
+        .score-card-player {
+            margin: 8px 0;
+        }
+
+        .score-card-player label {
+            display: block;
+            font-size: 10px;
+            color: #ffff00;
+            margin-bottom: 5px;
+        }
+
+        .player-name-input {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #39ff14;
+            color: #39ff14;
+            text-align: center;
+            width: 100%;
+            max-width: 200px;
+            border-radius: 5px;
+        }
+
+        .player-name-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.6);
+        }
+
+        .score-card-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .score-card-stat {
+            text-align: center;
+        }
+
+        .score-label {
+            display: block;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: #ffff00;
+            margin-bottom: 3px;
+        }
+
+        .score-value {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            color: #39ff14;
+            text-shadow: 0 0 10px #39ff14;
+        }
+
+        /* Share Section */
+        .share-section {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+        }
+
+        .share-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #ff00ff;
+            margin-bottom: 10px;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .btn-share {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'VT323', monospace;
+            font-size: 12px;
+            padding: 6px 10px;
+            border: 2px solid;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-share svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .btn-twitter {
+            background: #1DA1F2;
+            border-color: #1DA1F2;
+            color: white;
+        }
+
+        .btn-twitter:hover {
+            background: #1a8cd8;
+            box-shadow: 0 0 15px rgba(29, 161, 242, 0.6);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            border-color: #25D366;
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            background: #20bd5a;
+            box-shadow: 0 0 15px rgba(37, 211, 102, 0.6);
+        }
+
+        .btn-linkedin {
+            background: #0077B5;
+            border-color: #0077B5;
+            color: white;
+        }
+
+        .btn-linkedin:hover {
+            background: #006399;
+            box-shadow: 0 0 15px rgba(0, 119, 181, 0.6);
+        }
+
+        .btn-instagram {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            border-color: #e1306c;
+            color: white;
+        }
+
+        .btn-instagram:hover {
+            background: linear-gradient(45deg, #d87e2d 0%, #d05b33 25%, #c41e3a 50%, #b31d5c 75%, #a3147a 100%);
+            box-shadow: 0 0 15px rgba(225, 48, 108, 0.6);
+        }
+
+        .btn-download {
+            background: #6c757d;
+            border-color: #6c757d;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #5a6268;
+            box-shadow: 0 0 15px rgba(108, 117, 125, 0.6);
+        }
+
+        .share-challenge {
+            font-size: 14px;
+            color: #39ff14;
+            font-style: italic;
+        }
+
+        .game-over-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-support {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 16px;
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            color: #ffd700;
+            background: transparent;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-support .support-cta {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .btn-support:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Mobile Responsive for Score Card */
+        @media (max-width: 600px) {
+            .game-over-content {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .score-card-game-image img {
+                max-width: 150px;
+            }
+
+            .score-card-game-name {
+                font-size: 12px;
+            }
+
+            .score-value {
+                font-size: 18px;
+            }
+
+            .share-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-share {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .game-over-actions {
+                flex-direction: column;
+            }
+
+            .btn-game {
+                width: 100%;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .game-container {
+                max-width: 350px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-wrapper {
+                padding: 10px;
+                padding-top: 60px;
+                padding-bottom: 10px;
+            }
+
+            .bottom-ad {
+                position: relative;
+                height: 60px;
+                margin-top: 5px;
+            }
+
+            .game-container {
+                max-width: 100%;
+            }
+
+            .game-title {
+                font-size: 14px;
+                text-shadow: 0 0 5px #39ff14, 0 0 8px #39ff14;
+            }
+
+            .stat-label {
+                font-size: 8px;
+                text-shadow: 0 0 3px #ffff00;
+            }
+
+            .stat-value {
+                font-size: 14px;
+                text-shadow: 0 0 3px #39ff14;
+            }
+
+            .header-buttons {
+                gap: 5px;
+            }
+
+            .btn-header {
+                font-size: 8px;
+                padding: 8px 12px;
+            }
+
+            .sudoku-board {
+                width: 288px;
+            }
+
+            .cell {
+                font-size: 24px;
+            }
+
+            .numpad-container {
+                max-width: 288px;
+            }
+
+            .numpad-btn {
+                font-size: 14px;
+            }
+
+            .numpad-btn.delete {
+                font-size: 10px;
+            }
+
+            .difficulty-content {
+                padding: 25px;
+                margin: 15px;
+            }
+
+            .difficulty-title {
+                font-size: 20px;
+            }
+
+            .btn-difficulty {
+                font-size: 12px;
+                padding: 15px 30px;
+                min-width: 180px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .sudoku-board {
+                width: 270px;
+            }
+
+            .cell {
+                font-size: 20px;
+            }
+
+            .numpad-container {
+                max-width: 270px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="game-header">
+            <h1 class="game-title">SUDOKU</h1>
+            <div class="header-buttons">
+                <button class="btn-header btn-restart" id="restartBtn">NEW GAME</button>
+                <button class="btn-header btn-hint" id="hintBtn">HINT</button>
+            </div>
+        </div>
+
+        <div class="game-container">
+            <!-- Game Board -->
+            <div class="game-board-container">
+                <!-- Stats inside game board - Single Row -->
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <div class="stat-label">TIME</div>
+                        <div class="stat-value" id="timer">00:00</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">LEVEL</div>
+                        <div class="stat-value" id="difficulty">EASY</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">ERRORS</div>
+                        <div class="stat-value" id="errors">0/3</div>
+                    </div>
+                </div>
+
+                <!-- Sudoku Board (9x9 Grid) -->
+                <div class="sudoku-board" id="sudokuBoard">
+                    <!-- 81 cells will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Numpad Controls -->
+            <div class="numpad-container">
+                <div class="numpad" id="numpad">
+                    <button class="numpad-btn" data-value="1">1</button>
+                    <button class="numpad-btn" data-value="2">2</button>
+                    <button class="numpad-btn" data-value="3">3</button>
+                    <button class="numpad-btn" data-value="4">4</button>
+                    <button class="numpad-btn" data-value="5">5</button>
+                    <button class="numpad-btn" data-value="6">6</button>
+                    <button class="numpad-btn" data-value="7">7</button>
+                    <button class="numpad-btn" data-value="8">8</button>
+                    <button class="numpad-btn" data-value="9">9</button>
+                    <button class="numpad-btn delete" data-value="0">DEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Difficulty Selection Screen -->
+    <div class="difficulty-screen" id="difficultyScreen">
+        <div class="difficulty-content">
+            <h2 class="difficulty-title">SELECT LEVEL</h2>
+            <div class="difficulty-buttons">
+                <button class="btn-difficulty btn-easy" data-difficulty="easy">EASY</button>
+                <button class="btn-difficulty btn-medium" data-difficulty="medium">MEDIUM</button>
+                <button class="btn-difficulty btn-hard" data-difficulty="hard">HARD</button>
+                <button class="btn-difficulty btn-expert" data-difficulty="expert">EXPERT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div class="game-over-screen" id="gameOverScreen">
+        <div class="game-over-content">
+            <h2 class="game-over-title" id="gameOverTitle">PUZZLE SOLVED!</h2>
+
+            <!-- Score Card -->
+            <div class="score-card" id="scoreCard">
+                <div class="score-card-game-image">
+                    <img src="images/sudoku.png" alt="Sudoku">
+                </div>
+                <div class="score-card-info">
+                    <h3 class="score-card-game-name">SUDOKU</h3>
+
+                    <div class="score-card-player">
+                        <label for="playerNameInput">Your Name:</label>
+                        <input type="text"
+                               id="playerNameInput"
+                               class="player-name-input"
+                               placeholder="Enter your name"
+                               maxlength="20"
+                               value="Player">
+                    </div>
+
+                    <div class="score-card-stats">
+                        <div class="score-card-stat">
+                            <span class="score-label">TIME:</span>
+                            <span class="score-value" id="finalTime">00:00</span>
+                        </div>
+                        <div class="score-card-stat">
+                            <span class="score-label">LEVEL:</span>
+                            <span class="score-value" id="finalDifficulty">EASY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Share Section -->
+            <div class="share-section">
+                <p class="share-title">Share Your Score!</p>
+                <div class="share-buttons">
+                    <button class="btn-share btn-twitter" onclick="shareToTwitter()">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                        Twitter
+                    </button>
+                    <button class="btn-share btn-whatsapp" onclick="shareToWhatsApp()">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                        WhatsApp
+                    </button>
+                    <button class="btn-share btn-linkedin" onclick="shareToLinkedIn()">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                        LinkedIn
+                    </button>
+                    <button class="btn-share btn-instagram" onclick="shareToInstagram()">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        Instagram
+                    </button>
+                    <button class="btn-share btn-download" onclick="downloadScoreImage()">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                        Download
+                    </button>
+                </div>
+                <p class="share-challenge">Can you solve it faster?</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="game-over-actions">
+                <button class="btn-game btn-primary" id="playAgainBtn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script src="share.js"></script>
+</body>
+</html>
